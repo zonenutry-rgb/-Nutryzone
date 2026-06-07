@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesion | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('index') }}" class="nav-login">Volver a inicio</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="register-hero register-centered container">
+    <section class="register-panel" aria-label="Inicio de sesion">
+      <div class="register-content">
+        <form class="register-form active" method="POST" action="{{ url_for('login') }}">
+          <div class="admin-card" style="text-align:center;">
+            <div style="margin:0 auto 20px;width:fit-content;">
+              <img src="{{ url_for('static', filename='logo.png') }}" alt="Nutryzone" style="width:100px;height:100px;border-radius:24px;border:2px solid var(--border2);padding:10px;background:#fff;display:block;">
+            </div>
+            <h2 style="font-size:1.6rem;margin-bottom:4px;">Iniciar sesion</h2>
+            <p style="font-size:.85rem;color:var(--text3);margin-bottom:20px;">Ingresa tu correo y clave para continuar.</p>
+            <div class="form-field-edit full" style="text-align:left;">
+              <div class="field-label-edit">Correo</div>
+              <input class="profile-input" name="correo" type="email" placeholder="tu@correo.com" autocomplete="email" required>
+            </div>
+            <div class="form-field-edit full" style="text-align:left;">
+              <div class="field-label-edit">Clave</div>
+              <input class="profile-input" name="clave" type="password" placeholder="Ingresa tu clave" autocomplete="current-password" required>
+            </div>
+            <button class="save-btn" type="submit" style="width:100%;justify-content:center;padding:12px;font-size:.95rem;">Ingresar</button>
+            <div style="margin-top:14px;font-size:.82rem;">
+              <a href="{{ url_for('recuperar') }}" style="color:var(--green);text-decoration:underline;">&iquest;Se te olvido la contrasena?</a>
+            </div>
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);font-size:.85rem;color:var(--text3);">
+              &iquest;No tienes cuenta? <a href="{{ url_for('registro') }}" style="color:var(--green);font-weight:600;">Registrate</a>
+            </div>
+          </div>
+        </form>
+
+        {% if error %}
+          <div class="register-error" style="text-align:center;margin-top:10px;">{{ error }}</div>
+        {% endif %}
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+  const navLinks = document.getElementById('navLinks');
+  const hamburger = document.getElementById('hamburger');
+  hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+</script>
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

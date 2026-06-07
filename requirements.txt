@@ -1,0 +1,6 @@
+Flask
+mysql-connector-python
+pillow
+requests
+google-genai
+fpdf2

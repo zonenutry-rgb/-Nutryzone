@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio de sesion | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('index') }}" class="nav-login">Volver a inicio</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="register-hero register-centered container">
+    <section class="register-panel" aria-label="Inicio de sesion">
+      <div class="register-content">
+        <form class="register-form active" method="POST" action="{{ url_for('login') }}">
+          <div class="admin-card">
+            <div class="section-label">Acceso</div>
+            <h2>Iniciar sesion</h2>
+            <p>Ingresa con tu correo y clave. Luego enviaremos un codigo de verificacion a tu correo.</p>
+            <div class="form-field-edit full">
+              <div class="field-label-edit">Correo</div>
+              <input class="profile-input" name="correo" type="email" placeholder="Ej: usuario@correo.com" autocomplete="email" required>
+            </div>
+            <div class="form-field-edit full">
+              <div class="field-label-edit">Clave</div>
+              <input class="profile-input" name="clave" type="password" placeholder="Ingresa tu clave" autocomplete="current-password" required>
+            </div>
+            <button class="save-btn" type="submit">Ingresar</button>
+          </div>
+        </form>
+
+        {% if error %}
+          <div class="register-error">{{ error }}</div>
+        {% endif %}
+
+        <form class="register-form active recovery-form" method="POST" action="{{ url_for('recuperar_cuenta') }}" enctype="multipart/form-data">
+          <div class="admin-card">
+            <div class="section-label">Recuperacion</div>
+            <h2>Recuperar cuenta</h2>
+            <p>Escribe tu correo y sube el archivo .txt de recuperacion de Nutryzone.</p>
+            <div class="form-field-edit full">
+              <div class="field-label-edit">Correo</div>
+              <input class="profile-input" name="correo" type="email" placeholder="Ej: usuario@correo.com" autocomplete="email">
+            </div>
+            <div class="form-field-edit full">
+              <div class="field-label-edit">Archivo de recuperacion</div>
+              <input class="profile-input" name="archivo_recuperacion" type="file" accept=".txt,text/plain" required>
+            </div>
+            <button class="save-btn" type="submit">Recuperar e ingresar</button>
+            {% if recovery_error %}
+              <div class="register-error">{{ recovery_error }}</div>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+  const navLinks = document.getElementById('navLinks');
+  const hamburger = document.getElementById('hamburger');
+
+  hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+</script>
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

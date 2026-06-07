@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analizar comida | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone"></div>
+      Nutryzone
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="{{ url_for('index') }}">Inicio</a>
+      <a href="{{ url_for('ia') }}">IA local</a>
+      {% if session.get('usuario_id') %}
+        {% if session.get('rol') == 'administrador' %}
+          <a href="{{ url_for('admin') }}">Panel admin</a>
+        {% else %}
+          <a href="{{ url_for('perfil') }}">Mi perfil</a>
+        {% endif %}
+        <form method="POST" action="{{ url_for('logout') }}">
+          <button class="nav-login" type="submit">Cerrar sesion</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="nav-login">Iniciar sesion</a>
+      {% endif %}
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="container">
+    <div class="section-label" style="margin-top:20px;">Analisis visual</div>
+    <h1 class="section-title">Fotografia tu <span class="acc">comida</span></h1>
+    <p class="section-sub">Toma una foto desde arriba y opcionalmente desde el lateral para calcular volumen y calorias.</p>
+
+    <div class="analyzer-grid">
+      <div class="analyzer-panel">
+        <div class="analyzer-card">
+          <div class="panel-title">Foto superior <span class="required-star">*</span></div>
+          <p>Toma la foto con el plato centrado. Un plato de 23 cm sirve como referencia.</p>
+          <div class="analyzer-preview" id="previewTop">
+            <span class="analyzer-placeholder">Vista superior</span>
+          </div>
+          <div class="analyzer-buttons">
+            <button class="save-btn inline-action" id="btnCameraTop" onclick="abrirCamara('top')">
+              Tomar foto
+            </button>
+            <label class="save-btn inline-action secondary-action" style="cursor:pointer;">
+              Subir archivo
+              <input type="file" id="fileTop" accept="image/*" capture="environment" style="display:none;" onchange="cargarArchivo(this, 'top')">
+            </label>
+          </div>
+        </div>
+
+        <div class="analyzer-card">
+          <div class="panel-title">Foto lateral <span class="text3">(opcional)</span></div>
+          <p>Toma una foto de costado para estimar la altura de la comida.</p>
+          <div class="analyzer-preview" id="previewSide">
+            <span class="analyzer-placeholder">Vista lateral</span>
+          </div>
+          <div class="analyzer-buttons">
+            <button class="save-btn inline-action" onclick="abrirCamara('side')">
+              Tomar foto
+            </button>
+            <label class="save-btn inline-action secondary-action" style="cursor:pointer;">
+              Subir archivo
+              <input type="file" id="fileSide" accept="image/*" capture="environment" style="display:none;" onchange="cargarArchivo(this, 'side')">
+            </label>
+          </div>
+        </div>
+
+        <button class="save-btn" id="btnAnalizar" disabled onclick="analizarComida()">
+          Analizar comida
+        </button>
+        <div id="analizarError" class="register-error" style="display:none;"></div>
+      </div>
+
+      <div class="analyzer-results" id="resultadosPanel" style="display:none;">
+        <div class="analyzer-card">
+          <div class="panel-title">Resultados</div>
+          <div id="resultadosContent"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="cameraModal">
+  <div class="modal" style="max-width:640px;">
+    <button class="modal-close" id="cameraClose">&times;</button>
+    <h2>Tomar foto</h2>
+    <video id="cameraVideo" autoplay playsinline style="width:100%;border-radius:12px;background:#000;max-height:400px;object-fit:contain;"></video>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="save-btn" id="btnCapture" style="flex:1;">Capturar</button>
+      <button class="save-btn secondary-action" id="btnCancelCam" style="flex:1;">Cancelar</button>
+    </div>
+    <canvas id="cameraCanvas" style="display:none;"></canvas>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='analizar.js') }}"></script>
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA local | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="{{ url_for('index') }}#como-funciona">Como funciona</a>
+      <a href="{{ url_for('analizar_page') }}">Analizar comida</a>
+      <a href="{{ url_for('index') }}#funcionalidades">Funcionalidades</a>
+      <a href="{{ url_for('index') }}#ingredientes">Mis ingredientes</a>
+      {% if session.get('usuario_id') %}
+        {% if session.get('rol') == 'administrador' %}
+          <a href="{{ url_for('admin') }}">Panel admin</a>
+        {% else %}
+          <a href="{{ url_for('perfil') }}">Mi perfil</a>
+        {% endif %}
+        <form method="POST" action="{{ url_for('logout') }}">
+          <button class="nav-login" type="submit">Cerrar sesion</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="nav-login">Iniciar sesion</a>
+      {% endif %}
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="ia-hero container">
+    <div class="ia-copy">
+      <div class="section-label">Asistente inteligente</div>
+      <h1 class="section-title">Pregunta a tu <span class="acc">IA local</span></h1>
+      <p class="section-sub">Escribe tu pregunta y GPT4All respondera dentro de este apartado con la misma estetica de Nutryzone.</p>
+      <div class="ia-command-card">
+        <div class="ia-command-kicker">Ejemplo</div>
+        <div class="ia-command-text">Crea un menu con pollo, arroz y tomate</div>
+        <div class="ia-command-note">Escribe de forma natural; el asistente enviara tu pregunta a GPT4All.</div>
+      </div>
+    </div>
+
+    <section class="ia-chat-panel" aria-label="Chat con IA local">
+      <div class="ia-chat-header">
+        <div>
+          <div class="ia-chat-title">Chat nutricional</div>
+          <div class="ia-chat-status"><span></span> GPT4All listo para responder</div>
+        </div>
+        <div class="ia-chat-actions">
+          {% if session.get('usuario_id') %}
+            {% if session.get('rol') == 'administrador' %}
+              <a class="ia-back-link" href="{{ url_for('admin') }}">Volver</a>
+            {% else %}
+              <a class="ia-back-link" href="{{ url_for('perfil') }}">Volver</a>
+            {% endif %}
+            <form method="POST" action="{{ url_for('logout') }}">
+              <button class="ia-back-link" type="submit">Cerrar sesion</button>
+            </form>
+          {% else %}
+            <a class="ia-back-link" href="{{ url_for('index') }}">Volver</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="ia-messages" id="iaMessages">
+        <div class="ia-message ia-message-bot">
+          <div class="ia-message-label">IA</div>
+          <div class="ia-message-body">Hola. Escribe tu pregunta y te respondo con GPT4All.</div>
+        </div>
+      </div>
+
+      <form class="ia-form" id="iaForm" data-endpoint="{{ url_for('ia_preguntar') }}">
+        <textarea id="iaQuestion" class="ia-input" rows="3" placeholder="Dame una idea de cena saludable..." required></textarea>
+        <button class="ia-send-btn" id="iaSendBtn" type="submit">Preguntar</button>
+      </form>
+    </section>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='ia.js') }}"></script>
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfil | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('ia') }}">IA local</a>
+      <a href="{{ url_for('analizar_page') }}">Analizar comida</a>
+      <a href="{{ url_for('index') }}">Inicio</a>
+      <form method="POST" action="{{ url_for('logout') }}">
+        <button class="nav-login" type="submit">Cerrar sesion</button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="register-hero register-centered container">
+    <section class="register-panel" aria-label="Perfil de usuario">
+      <div class="admin-card">
+        <div class="section-label">Usuario</div>
+        <h2>Bienvenido, {{ nombre }}</h2>
+        <p>Tu cuenta esta conectada a la base de datos como usuario Nutryzone.</p>
+        <a class="save-btn inline-action" href="{{ url_for('ia') }}">Ir al chat nutricional</a>
+        <a class="save-btn inline-action secondary-action" href="{{ url_for('analizar_page') }}">Analizar comida</a>
+        <a class="save-btn inline-action secondary-action" href="{{ url_for('my_recovery_file') }}">Descargar archivo de recuperacion</a>
+      </div>
+
+      <div class="admin-card" style="margin-top:24px;">
+        <div class="section-label">Plan nutricional</div>
+        <h3 style="margin:0 0 4px 0;font-size:1rem;">Proximo plato</h3>
+        <p class="text3" style="font-size:.82rem;margin-bottom:10px;">Calorias calculadas segun tu perfil, objetivo y lo que ya comiste hoy.</p>
+        <div class="recomendar-row">
+          <select id="selectComida" class="recomendar-select">
+            <option value="desayuno">Desayuno</option>
+            <option value="almuerzo" selected>Almuerzo</option>
+            <option value="cena">Cena</option>
+            <option value="snack">Snack</option>
+          </select>
+          <button class="save-btn inline-action" onclick="cargarRecomendacion()">Calcular</button>
+        </div>
+        <div id="recomendarResultado" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="admin-card" style="margin-top:24px;">
+        <div class="section-label">Historial de comidas</div>
+        <div id="historialContainer">
+          <p class="text3" id="historialLoading">Cargando historial...</p>
+        </div>
+      </div>
+
+    </section>
+  </section>
+</main>
+
+<script>
+(function(){
+  const container = document.getElementById('historialContainer');
+
+  fetch('/perfil/historial')
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) {
+        container.innerHTML = '<p class="text3">' + data.error + '</p>';
+        return;
+      }
+      if (!data.length) {
+        container.innerHTML = '<p class="text3">Todavia no registraste ninguna comida. <a href="/analizar">Analiza tu primera comida</a>.</p>';
+        return;
+      }
+      const orden = ["desayuno", "almuerzo", "snack", "cena"];
+      const etiquetas = { desayuno:"Desayuno", almuerzo:"Almuerzo", snack:"Snack / Merienda", cena:"Cena" };
+      const grupos = {};
+      orden.forEach(function(k){ grupos[k] = []; });
+      data.forEach(function(r) {
+        const cat = r.categoria || "snack";
+        if (!grupos[cat]) grupos[cat] = [];
+        grupos[cat].push(r);
+      });
+      let html = '';
+      orden.forEach(function(cat) {
+        const items = grupos[cat];
+        if (!items.length) return;
+        const totalCat = items.reduce(function(s, r){ return s + parseFloat(r.total_calorias); }, 0);
+        html += '<div class="historial-categoria"><span class="historial-cat-label">' + etiquetas[cat] + '</span> <span class="historial-cat-total">' + totalCat.toFixed(1) + ' kcal</span></div>';
+        items.forEach(function(r) {
+          const fecha = new Date(r.creado_en).toLocaleString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+          const alimentos = r.alimentos || [];
+          let itemsHtml = '';
+          alimentos.forEach(function(a) {
+            itemsHtml += '<span class="historial-item">' + a.nombre_editable + ' (' + a.calorias_estimadas + ' kcal)</span>';
+          });
+          html += '<div class="historial-row">';
+          html += '<div class="historial-header"><strong>' + fecha + '</strong> &mdash; ' + r.total_calorias + ' kcal';
+          html += '<button class="historial-delete" onclick="eliminarRegistro(' + r.id + ')">&times;</button>';
+          html += '</div>';
+          html += '<div class="historial-alimentos">' + itemsHtml + '</div>';
+          html += '</div>';
+        });
+      });
+      container.innerHTML = html;
+    })
+    .catch(function(err) {
+      container.innerHTML = '<p class="text3">Error al cargar el historial: ' + err.message + '</p>';
+    });
+})();
+
+window.eliminarRegistro = function(id) {
+  if (!confirm('Eliminar este registro?')) return;
+  fetch('/perfil/historial/' + id + '/eliminar', { method: 'POST' })
+    .then(r => r.json())
+    .then(function(d) {
+      if (d.ok) location.reload();
+    })
+    .catch(function(){});
+};
+
+window.cargarRecomendacion = function() {
+  const comida = document.getElementById('selectComida').value;
+  const div = document.getElementById('recomendarResultado');
+  div.innerHTML = '<p class="text3">Calculando...</p>';
+
+  fetch('/analizar/recomendar?comida=' + encodeURIComponent(comida))
+    .then(r => r.json())
+    .then(function(data) {
+      if (data.error) {
+        div.innerHTML = '<p class="text3" style="color:var(--orange);">' + data.error + '</p>';
+        return;
+      }
+      div.innerHTML = '<div class="recomendar-card">' +
+        '<div class="recomendar-main"><span class="recomendar-num">' + data.recomendadas + '</span> kcal</div>' +
+        '<div class="recomendar-label">recomendadas para el ' + comida + '</div>' +
+        '<div class="recomendar-detalles">' +
+        '<span>Consumidas hoy: <strong>' + data.consumidas_hoy + ' kcal</strong></span>' +
+        '<span>Restantes: <strong>' + data.restantes_hoy + ' kcal</strong></span>' +
+        '<span>Objetivo: <strong>' + data.objetivo + '</strong></span>' +
+        '<span>TDEE: <strong>' + data.tdee_ajustado + ' kcal</strong></span>' +
+        '</div></div>';
+    })
+    .catch(function(err) {
+      div.innerHTML = '<p class="text3" style="color:var(--orange);">Error: ' + err.message + '</p>';
+    });
+};
+
+cargarRecomendacion();
+</script>
+
+<style>
+.historial-row {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+.historial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .82rem;
+  margin-bottom: 6px;
+  color: var(--text2);
+}
+.historial-alimentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.historial-item {
+  background: var(--orange-dim);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: .75rem;
+  color: var(--text);
+}
+.historial-delete {
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 4px;
+}
+.historial-delete:hover { color: var(--orange); }
+.historial-categoria {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px 4px 14px;
+  font-size: .82rem;
+}
+.historial-cat-label {
+  font-weight: 600;
+  color: var(--text);
+}
+.historial-cat-total {
+  color: var(--green);
+  font-weight: 600;
+}
+</style>
+
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

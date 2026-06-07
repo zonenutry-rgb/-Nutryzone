@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrador | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('registro') }}">Registrar usuario</a>
+      <a href="{{ url_for('analizar_page') }}">Analizar comida</a>
+      <a href="{{ url_for('index') }}">Inicio</a>
+      <form method="POST" action="{{ url_for('logout') }}">
+        <button class="nav-login" type="submit">Cerrar sesion</button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="admin-dashboard container">
+    <div class="admin-dashboard-header">
+      <div>
+        <div class="section-label">Administrador</div>
+        <h2>Cuentas registradas</h2>
+      </div>
+      <a class="save-btn inline-action" href="{{ url_for('admin_create_account') }}">Nueva cuenta</a>
+      <a class="save-btn inline-action" href="{{ url_for('admin_logs') }}" style="background:var(--text2);">Auditoria</a>
+    </div>
+
+    {% if error %}
+      <div class="register-error">No fue posible cargar los usuarios: {{ error }}</div>
+    {% endif %}
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Celular</th>
+            <th>Edad</th>
+            <th>Objetivo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for usuario in usuarios %}
+            <tr>
+              <td>{{ usuario.id }}</td>
+              <td>{{ usuario.nombre }} {{ usuario.apellido }}</td>
+              <td>{{ usuario.correo }}</td>
+              <td>{{ usuario.rol }}</td>
+              <td>{{ usuario.celular }}</td>
+              <td>{{ usuario.edad }}</td>
+              <td>{{ usuario.objetivo }}</td>
+              <td>
+                <div class="admin-row-actions">
+                  <a class="admin-action-link" href="{{ url_for('admin_edit_account', rol=usuario.rol, account_id=usuario.id) }}">Editar</a>
+                  <form method="POST" action="{{ url_for('admin_recovery_file', rol=usuario.rol, account_id=usuario.id) }}">
+                    <button class="admin-action-link" type="submit">Archivo</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin_delete_account', rol=usuario.rol, account_id=usuario.id) }}" onsubmit="return confirm('Seguro que quieres eliminar esta cuenta?');">
+                    <button class="admin-action-danger" type="submit">Eliminar</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8">No hay cuentas registradas.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

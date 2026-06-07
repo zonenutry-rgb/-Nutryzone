@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoria | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('admin') }}">Cuentas</a>
+      <a href="{{ url_for('admin_create_account') }}">Registrar usuario</a>
+      <a href="{{ url_for('index') }}">Inicio</a>
+      <form method="POST" action="{{ url_for('logout') }}">
+        <button class="nav-login" type="submit">Cerrar sesion</button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="admin-dashboard container">
+      <div class="admin-dashboard-header">
+        <div>
+          <div class="section-label">Administrador</div>
+          <h2>Auditoria de logs</h2>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a class="save-btn inline-action" href="{{ url_for('admin_logs_pdf', accion=accion_filtro, usuario=usuario_filtro) }}">Descargar PDF</a>
+          <a class="save-btn inline-action" href="{{ url_for('admin') }}">Volver a cuentas</a>
+        </div>
+    </div>
+
+    <form class="admin-log-filters" method="GET" action="{{ url_for('admin_logs') }}" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+      <input type="text" name="accion" placeholder="Filtrar por accion..." value="{{ accion_filtro }}" style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-family:var(--font-body);flex:1;min-width:150px;">
+      <input type="text" name="usuario" placeholder="Filtrar por usuario/ID..." value="{{ usuario_filtro }}" style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-family:var(--font-body);flex:1;min-width:150px;">
+      <button type="submit" class="save-btn" style="padding:8px 20px;font-size:.8rem;">Filtrar</button>
+      <a href="{{ url_for('admin_logs') }}" class="save-btn" style="padding:8px 20px;font-size:.8rem;background:var(--text3);">Limpiar</a>
+    </form>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Fecha y hora</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Accion</th>
+            <th>Detalle</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td>{{ log.id }}</td>
+              <td style="white-space:nowrap;font-size:.75rem;">{{ log.creado_en }}</td>
+              <td>{{ log.usuario_nombre or '—' }}</td>
+              <td>{{ log.usuario_rol or '—' }}</td>
+              <td><span class="log-badge log-{{ log.accion.split('_')[0] }}">{{ log.accion }}</span></td>
+              <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ log.detalle }}">{{ log.detalle or '—' }}</td>
+              <td style="font-size:.75rem;font-family:monospace;">{{ log.ip_address or '—' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7">No hay registros de auditoria.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if total_paginas > 1 %}
+      {% set rango = 10 %}
+      {% set grupo_actual = ((page - 1) // rango) %}
+      {% set inicio = grupo_actual * rango + 1 %}
+      {% set fin_tentativo = inicio + rango - 1 %}
+      {% if fin_tentativo > total_paginas %}{% set fin_tentativo = total_paginas %}{% endif %}
+      {% set grupo_anterior = inicio - rango %}
+      {% set grupo_siguiente = fin_tentativo + 1 %}
+      <div class="admin-pagination" style="display:flex;gap:4px;justify-content:center;margin-top:20px;flex-wrap:wrap;align-items:center;">
+        {% if grupo_anterior >= 1 %}
+          <a href="{{ url_for('admin_logs', page=1, accion=accion_filtro, usuario=usuario_filtro) }}" title="Primera pagina" style="padding:6px 10px;border-radius:8px;background:var(--bg3);color:var(--text);text-decoration:none;font-size:.8rem;">&laquo;</a>
+          <a href="{{ url_for('admin_logs', page=grupo_anterior, accion=accion_filtro, usuario=usuario_filtro) }}" title="Anterior {{ rango }}" style="padding:6px 10px;border-radius:8px;background:var(--bg3);color:var(--text);text-decoration:none;font-size:.8rem;">&lsaquo;</a>
+        {% endif %}
+        {% for p in range(inicio, fin_tentativo + 1) %}
+          <a href="{{ url_for('admin_logs', page=p, accion=accion_filtro, usuario=usuario_filtro) }}"
+             style="padding:6px 12px;border-radius:8px;background:{% if p == page %}var(--green){% else %}var(--bg3){% endif %};color:{% if p == page %}#fff{% else %}var(--text){% endif %};text-decoration:none;font-size:.8rem;font-weight:600;">
+            {{ p }}
+          </a>
+        {% endfor %}
+        {% if grupo_siguiente <= total_paginas %}
+          <a href="{{ url_for('admin_logs', page=grupo_siguiente, accion=accion_filtro, usuario=usuario_filtro) }}" title="Siguiente {{ rango }}" style="padding:6px 10px;border-radius:8px;background:var(--bg3);color:var(--text);text-decoration:none;font-size:.8rem;">&rsaquo;</a>
+          <a href="{{ url_for('admin_logs', page=total_paginas, accion=accion_filtro, usuario=usuario_filtro) }}" title="Ultima pagina" style="padding:6px 10px;border-radius:8px;background:var(--bg3);color:var(--text);text-decoration:none;font-size:.8rem;">&raquo;</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

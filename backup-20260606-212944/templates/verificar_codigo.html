@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verificacion | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('login') }}" class="nav-login">Volver al login</a>
+    </div>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="register-hero register-centered container">
+    <section class="register-panel" aria-label="Verificacion de dos pasos">
+      <div class="register-content">
+        <form class="register-form active" method="POST" action="{{ url_for('verificar_codigo') }}">
+          <div class="admin-card">
+            <div class="section-label">Verificacion</div>
+            <h2>Codigo de seguridad</h2>
+            <p>Enviamos un codigo de 6 digitos a {{ correo }}. Escribelo para completar el inicio de sesion.</p>
+            <div class="form-field-edit full">
+              <div class="field-label-edit">Codigo</div>
+              <input class="profile-input verification-code-input" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
+            </div>
+            <button class="save-btn" type="submit">Verificar e ingresar</button>
+            {% if mensaje %}
+              <div class="save-msg visible">{{ mensaje }}</div>
+            {% endif %}
+            {% if error %}
+              <div class="register-error">{{ error }}</div>
+            {% endif %}
+          </div>
+        </form>
+
+        <form class="register-form active recovery-form" method="POST" action="{{ url_for('reenviar_codigo') }}">
+          <div class="admin-card">
+            <div class="section-label">Correo</div>
+            <h2>Reenviar codigo</h2>
+            <p>Si no recibiste el mensaje, puedes generar un codigo nuevo.</p>
+            <button class="save-btn" type="submit">Reenviar codigo</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

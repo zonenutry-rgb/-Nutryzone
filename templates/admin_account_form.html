@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ accion }} | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('admin') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('admin') }}">Panel admin</a>
+      <form method="POST" action="{{ url_for('logout') }}">
+        <button class="nav-login" type="submit">Cerrar sesion</button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="register-hero register-centered container">
+    <section class="register-panel" aria-label="{{ accion }}">
+      <div class="register-content">
+        <form class="register-form active" method="POST">
+          <div class="admin-card">
+            <div class="section-label">Administrador</div>
+            <h2>{{ accion }}</h2>
+            <p>Selecciona el rol de la cuenta y completa los datos correspondientes.</p>
+
+            <div class="form-field-edit full">
+              <div class="field-label-edit">Rol</div>
+              <select class="profile-select" name="rol" id="accountRole" required>
+                <option value="usuario" {% if cuenta.rol != 'administrador' %}selected{% endif %}>Usuario</option>
+                <option value="administrador" {% if cuenta.rol == 'administrador' %}selected{% endif %}>Administrador</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field-edit">
+                <div class="field-label-edit">Nombre</div>
+                <input class="profile-input" name="nombre" type="text" maxlength="50" value="{{ cuenta.nombre or '' }}" required>
+              </div>
+              <div class="form-field-edit">
+                <div class="field-label-edit">Apellido</div>
+                <input class="profile-input" name="apellido" type="text" maxlength="50" value="{{ cuenta.apellido or '' }}" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field-edit">
+                <div class="field-label-edit">Correo</div>
+                <input class="profile-input" name="correo" type="email" maxlength="120" value="{{ cuenta.correo or '' }}" required>
+              </div>
+              <div class="form-field-edit">
+                <div class="field-label-edit">Clave</div>
+                <input class="profile-input" name="clave" type="password" minlength="6" placeholder="{% if cuenta.id %}Dejar vacia para conservar{% else %}Minimo 6 caracteres{% endif %}" {% if not cuenta.id %}required{% endif %}>
+              </div>
+            </div>
+
+            <div class="account-user-fields" id="accountUserFields">
+              <div class="form-field-edit full">
+                <div class="field-label-edit">Celular</div>
+                <input class="profile-input" name="celular" type="tel" maxlength="20" value="{{ cuenta.celular or '' }}">
+              </div>
+
+              <div class="form-row">
+                <div class="form-field-edit">
+                  <div class="field-label-edit">Edad</div>
+                  <input class="profile-input" name="edad" type="number" min="10" max="99" value="{{ cuenta.edad or '' }}">
+                </div>
+                <div class="form-field-edit">
+                  <div class="field-label-edit">Sexo</div>
+                  <select class="profile-select" name="sexo">
+                    <option value="">Selecciona</option>
+                    <option value="masculino" {% if cuenta.sexo == 'masculino' %}selected{% endif %}>Masculino</option>
+                    <option value="femenino" {% if cuenta.sexo == 'femenino' %}selected{% endif %}>Femenino</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-field-edit">
+                  <div class="field-label-edit">Peso (kg)</div>
+                  <input class="profile-input" name="peso" type="number" min="30" max="300" step="0.1" value="{{ cuenta.peso or '' }}">
+                </div>
+                <div class="form-field-edit">
+                  <div class="field-label-edit">Altura (m)</div>
+                  <input class="profile-input" name="altura" type="number" min="1.00" max="2.50" step="0.01" value="{{ cuenta.altura or '' }}">
+                </div>
+              </div>
+
+              <div class="form-field-edit full">
+                <div class="field-label-edit">Objetivo</div>
+                <select class="profile-select" name="objetivo">
+                  <option value="">Selecciona tu objetivo</option>
+                  <option value="perder" {% if cuenta.objetivo == 'perder' %}selected{% endif %}>Perder grasa</option>
+                  <option value="ganar" {% if cuenta.objetivo == 'ganar' %}selected{% endif %}>Ganar musculo</option>
+                  <option value="ambos" {% if cuenta.objetivo == 'ambos' %}selected{% endif %}>Perder grasa y ganar musculo</option>
+                  <option value="mantener" {% if cuenta.objetivo == 'mantener' %}selected{% endif %}>Mantener peso</option>
+                  <option value="salud" {% if cuenta.objetivo == 'salud' %}selected{% endif %}>Mejorar salud general</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="save-btn" type="submit">{{ accion }}</button>
+            {% if error %}
+              <div class="register-error">{{ error }}</div>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+  const roleSelect = document.getElementById('accountRole');
+  const userFields = document.getElementById('accountUserFields');
+  const userInputs = userFields.querySelectorAll('input, select');
+
+  function syncRoleFields() {
+    const isUser = roleSelect.value === 'usuario';
+    userFields.style.display = isUser ? 'block' : 'none';
+    userInputs.forEach((field) => {
+      field.required = isUser && field.name !== 'sexo';
+      if (field.name === 'sexo') field.required = isUser;
+    });
+  }
+
+  roleSelect.addEventListener('change', syncRoleFields);
+  syncRoleFields();
+</script>
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

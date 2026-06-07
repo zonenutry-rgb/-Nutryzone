@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-inner container">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </div>
+    <div class="nav-links" id="navLinks">
+      <div class="nav-menu">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#nutryzone">Nutryzone</a>
+        <a href="#ingredientes">Mis ingredientes</a>
+        <a href="{{ url_for('ia') }}">IA local</a>
+        <a href="{{ url_for('analizar_page') }}">Analizar comida</a>
+      </div>
+      <div class="nav-actions">
+        {% if session.get('usuario_id') %}
+          {% if session.get('rol') == 'administrador' %}
+            <a href="{{ url_for('admin') }}" class="nav-login">Panel admin</a>
+          {% else %}
+            <a href="{{ url_for('perfil') }}" class="nav-login">Mi perfil</a>
+          {% endif %}
+          <form method="POST" action="{{ url_for('logout') }}">
+            <button class="nav-register" type="submit">Cerrar sesion</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-login">Iniciar sesion</a>
+          <a href="{{ url_for('registro') }}" class="nav-register">Registrarse</a>
+        {% endif %}
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- -- HERO -- -->
+<section class="hero">
+  <div class="hero-frame container">
+    <img class="hero-bg-img" id="heroFoodImg"
+         src="{{ url_for('static', filename='food.png') }}"
+         alt="Alimentos saludables y nutritivos" />
+    <div class="hero-overlay"></div>
+    <div class="hero-inner">
+    <div class="hero-text">
+      <h1 class="hero-title">
+        Fotografia tu comida.<br/>
+        Conoce lo que <span class="accent">comes</span>.<br/>
+        Come <span class="accent2">mejor</span> mañana.
+      </h1>
+      <p class="hero-desc">
+        Una idea para analizar tus platos con una foto, detectar calorias, carbohidratos, proteinas y grasas, y genera un plan semanal personalizado segun tu cuerpo, tus ingredientes disponibles y tus gustos.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('analizar_page') }}" class="btn-main">Analizar tu comida</a>
+        <a href="#como-funciona" class="btn-ghost">Como funciona</a>
+      </div>
+    </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- -- CMO FUNCIONA -- -->
+<section class="section steps-section" id="como-funciona">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Proceso</div>
+      <h2 class="section-title">Asi de facil <span class="acc">funciona</span></h2>
+      <p class="section-sub">Cuatro paisos simples para transformar tu relacion con la alimentacion.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">01</div>
+
+        <h3>Fotografia tu plato</h3>
+        <p>Apunta la camara a cualquier comida. La IA identifica ingredientes y porciones al instante, sin ingresar datos manualmente.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">02</div>
+
+        <h3>Analisis nutricional</h3>
+        <p>Obtienes calorias, carbohidratos, proteinas y grasas. Todo en pantalla, de forma clara y comprensible.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">03</div>
+
+        <h3>Tu perfil y tus ingredientes</h3>
+        <p>Ingresa tu peso, edad y altura. Agrega tus ingredientes disponibles en casa y tus preferencias alimentarias.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">04</div>
+
+        <h3>Plan semanal personalizado</h3>
+        <p>Recibe recomendaciones para desayuno, almuerzo y cena durante 7 dias, variadias y adaptadias exactamente a ti.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- -- FUNCIONALIDADES -- -->
+<section class="section features-section" id="funcionalidades">
+  <div class="container">
+    <div class="features-grid">
+      <div>
+        <div class="reveal">
+          <div class="section-label">Funcionalidades</div>
+          <h2 class="section-title">Todo lo que <span class="acc">incluye</span></h2>
+          <p class="section-sub">Una app completa que aprende de ti y evoluciona cada semana con menus que nunca se repiten.</p>
+        </div>
+        <div class="features-list">
+          <div class="feature-item reveal">
+            <div><h4>Reconocimiento por foto</h4><p>IA para identificar alimentos, porciones y preparaciones en cualquier angulo y tipo de plato.</p></div>
+          </div>
+          <div class="feature-item reveal">
+            <div><h4>Calculo segun tu cuerpo</h4><p>Necesidades caloricas calculadias con tu peso, talla y edad para una recomendacion realmente precisa.</p></div>
+          </div>
+          <div class="feature-item reveal">
+            <div><h4>Usa lo que tienes en casa</h4><p>Ingresa los ingredientes disponibles en tu nevera y el plan se genera con lo que ya tienes.</p></div>
+          </div>
+          <div class="feature-item reveal">
+            <div><h4>Respeta tus gustos</h4><p>Vegano? Sin lactosa? El plan semanal respeta tus preferencias y restricciones alimentarias.</p></div>
+          </div>
+          <div class="feature-item reveal">
+            <div><h4>Menus que no se repiten</h4><p>Cada semana un plan completamente nuevo con 21 comidas diferentes.</p></div>
+          </div>
+        </div>
+      </div>
+      <!-- Widget plan semanal -->
+      <div class="plan-visual reveal">
+        <div class="plan-header">
+          <div class="plan-title">Plan de esta semana</div>
+          <div class="plan-tag"> Personalizado</div>
+        </div>
+        <div class="day-tabs" id="dayTabs">
+          <button class="day-tab active" data-day="0">Lun</button>
+          <button class="day-tab" data-day="1">Mar</button>
+          <button class="day-tab" data-day="2">Mi</button>
+          <button class="day-tab" data-day="3">Jue</button>
+          <button class="day-tab" data-day="4">Vie</button>
+          <button class="day-tab" data-day="5">Sb</button>
+          <button class="day-tab" data-day="6">Dom</button>
+        </div>
+        <div id="mealRows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- -- MISION Y OBJETIVOS -- -->
+<section class="section purpose-section" id="nutryzone">
+  <div class="container">
+    <div class="reveal" style="text-align:center; max-width:680px; margin: 0 auto 54px;">
+      <div class="section-label" style="justify-content:center;">Direccion de Nutryzone</div>
+      <h2 class="section-title">Mision, vision y <span class="acc">objetivos</span></h2>
+      <p class="section-sub" style="margin:0 auto; text-align:center;">Una guia clara para orientar el desarrollo del sistema, sus funciones y el impacto que busca generar en los usuarios.</p>
+    </div>
+
+    <div class="purpose-grid">
+      <article class="purpose-card reveal">
+        <div class="purpose-kicker">Mision</div>
+        <h3>Hacer mas sencilla la alimentacion saludable</h3>
+        <p>Desarrollar una aplicacion web que apoye a las personas en el cuidado de su nutricion mediante analisis de alimentos, registro de datos personales, recomendaciones personalizadas e inteligencia artificial local.</p>
+      </article>
+
+      <article class="purpose-card reveal">
+        <div class="purpose-kicker">Vision</div>
+        <h3>Ser una herramienta cercana y personalizada</h3>
+        <p>Convertirse en una plataforma practica y accesible que ayude a los usuarios a tomar mejores decisiones alimentarias, usando tecnologia para adaptar planes de comida a sus objetivos, gustos e ingredientes disponibles.</p>
+      </article>
+    </div>
+
+    <div class="objective-panel reveal">
+      <div class="objective-main">
+        <div class="purpose-kicker">Objetivo general</div>
+        <h3>Crear un sistema web de nutricion personalizada apoyado por inteligencia artificial.</h3>
+        <p>Nutryzone busca analizar informacion del usuario y sus alimentos para generar recomendaciones utiles, planes de comida y orientacion nutricional de forma clara, interactiva y facil de usar.</p>
+      </div>
+      <div class="objective-list">
+        <div class="purpose-kicker">Objetivos especificos</div>
+        <ul>
+          <li>Registrar los datos basicos del usuario para construir un perfil nutricional.</li>
+          <li>Registrar la informacion del perfil desde un apartado dedicado.</li>
+          <li>Permitir que el usuario agregue ingredientes disponibles en casa.</li>
+          <li>Generar sugerencias de comidas segun los ingredientes ingresados.</li>
+          <li>Integrar un asistente con GPT4All para responder preguntas sobre alimentacion.</li>
+          <li>Mantener una interfaz clara, visual y facil de navegar.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- -- PERFIL NUTRICIONAL -- -->
+<section class="section profile-section" id="perfil">
+  <div class="container">
+    <div class="profile-grid profile-info-grid">
+      <div class="profile-text reveal">
+        <div class="section-label">Personalizacion total</div>
+        <h2 class="section-title">Un plan hecho <span class="acc">solo para ti</span></h2>
+        <p class="section-sub">Nutryzone existe para hacer la nutricion personalizada accesible a cualquier persona. A traves de inteligencia artificial, Nutryzone permite analizar comidias, calcular su valor nutricional y genera planes semanales adaptados al cuerpo, los ingredientes disponibles y los gustos de cada usuario, sin necesidad de conocimientos previos en alimentacion ni acceso a un profesional.</p>
+        <div class="check-list">
+          <div class="check-item">
+            <div class="ck"></div>
+            <div><strong>IMC y metabolismo basal</strong><span>Calculamos tu gasto energetico real para darte exactamente las calorias que necesitas.</span></div>
+          </div>
+          <div class="check-item">
+            <div class="ck"></div>
+            <div><strong>Aprende de tus elecciones</strong><span>Cuanto ms se usa la app, ms precisas se vuelven las recomendaciones.</span></div>
+          </div>
+          <div class="check-item">
+            <div class="ck"></div>
+            <div><strong>Ajuste inteligente entre comidias</strong><span>Si en el desayuno te paisaste de grasas, el almuerzo se ajusta automaticamente.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="profile-panel reveal profile-register-card">
+        <div class="panel-title">Completa tu registro</div>
+        <p>Los datos personales y nutricionales ahora se registran en un apartado dedicado para mantener la homepage limpia.</p>
+        {% if session.get('usuario_id') %}
+          {% if session.get('rol') == 'administrador' %}
+            <a href="{{ url_for('admin') }}" class="save-btn profile-register-link">Ir al panel admin</a>
+          {% else %}
+            <a href="{{ url_for('perfil') }}" class="save-btn profile-register-link">Ir a mi perfil</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('registro') }}" class="save-btn profile-register-link">Ir al registro</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- -- INGREDIENTES -- -->
+<section class="section ingredients-section" id="ingredientes">
+  <div class="container">
+    <div class="reveal" style="text-align:center; max-width:580px; margin: 0 auto 56px;">
+      <div class="section-label" style="justify-content:center;">Ingredientes disponibles</div>
+      <h2 class="section-title">Cocina con lo que <span class="acc">ya tienes</span></h2>
+      <p class="section-sub" style="margin:0 auto; text-align:center;">Agrega los ingredientes que tienes en casa y el sistema genera comidias que puedes preparar hoy mismo.</p>
+    </div>
+    <div class="ing-grid">
+      <div class="ingredients-panel reveal">
+        <div class="ing-header">
+          <div class="ing-title"> Mi despensa</div>
+          <div class="ing-count" id="ingCount">0 ingredientes</div>
+        </div>
+        <div class="ing-input-row">
+          <input class="ing-input" id="ingInput" type="text" placeholder="Ej: pollo, arroz, tomate" />
+          <button class="ing-add-btn" id="ingAddBtn">+ Agregar</button>
+        </div>
+        <div class="ing-list" id="ingList"></div>
+        <hr class="ing-divider" />
+        <div class="ing-suggestion-label">Sugerencias rpidias</div>
+        <div class="ing-suggestions" id="ingSuggestions">
+          <button class="ing-suggestion" data-item="Pollo" data-cat="proteina"> Pollo</button>
+          <button class="ing-suggestion" data-item="Huevos" data-cat="proteina"> Huevos</button>
+          <button class="ing-suggestion" data-item="Arroz" data-cat="carbohidrato"> Arroz</button>
+          <button class="ing-suggestion" data-item="Tomate" data-cat="vegetal"> Tomate</button>
+          <button class="ing-suggestion" data-item="Espinaca" data-cat="vegetal"> Espinaca</button>
+          <button class="ing-suggestion" data-item="Salmon" data-cat="proteina"> Salmon</button>
+          <button class="ing-suggestion" data-item="Papa" data-cat="carbohidrato"> Papa</button>
+          <button class="ing-suggestion" data-item="Zanahoria" data-cat="vegetal"> Zanahoria</button>
+          <button class="ing-suggestion" data-item="Leche" data-cat="lacteo"> Leche</button>
+          <button class="ing-suggestion" data-item="Queso" data-cat="lacteo"> Queso</button>
+          <button class="ing-suggestion" data-item="Pasta" data-cat="carbohidrato"> Pasta</button>
+          <button class="ing-suggestion" data-item="Aguacate" data-cat="vegetal"> Aguacate</button>
+          <button class="ing-suggestion" data-item="Lentejas" data-cat="proteina"> Lentejas</button>
+          <button class="ing-suggestion" data-item="Cebolla" data-cat="vegetal"> Cebolla</button>
+        </div>
+        <button class="ing-generate-btn" id="ingGenerateBtn" disabled> Generar plan con mis ingredientes</button>
+      </div>
+      <div>
+        <div class="ing-result reveal" id="ingResult">
+          <div class="ing-result-title"> Plan generado con tus ingredientes</div>
+          <div id="ingResultMeals"></div>
+        </div>
+        <div class="empty-state reveal" id="ingEmptyState">
+          <div class="empty-state-icon"></div>
+          <h4>Tu despensa esta vacia</h4>
+          <p>Agrega al menos 1 ingrediente para que el sistema sugiera comidias que puedias preparar hoy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- -- FOOTER -- -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:8px;">
+          <div class="nav-logo-icon">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+          </div>
+          Nutryzone
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Navegacion</h5>
+        <ul>
+          <li><a href="#como-funciona">Como funciona</a></li>
+          <li><a href="#funcionalidades">Funcionalidades</a></li>
+          <li><a href="#nutryzone">Nutryzone</a></li>
+          <li><a href="#ingredientes">Mis ingredientes</a></li>
+          <li><a href="{{ url_for('ia') }}">IA local</a></li>
+          <li><a href="{{ url_for('analizar_page') }}">Analizar comida</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div> 2026 Nutryzone</div>
+      <div>Hecho para comer mejor</div>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='scripts.js') }}"></script>
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>

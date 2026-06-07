@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro | Nutryzone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="ia-page register-page">
+
+<nav class="nav scrolled" id="nav">
+  <div class="nav-inner container">
+    <a class="nav-logo" href="{{ url_for('index') }}">
+      <div class="nav-logo-icon">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Nutryzone">
+      </div>
+      Nutryzone
+    </a>
+    <div class="nav-links nav-links-simple" id="navLinks">
+      <a href="{{ url_for('index') }}" class="nav-login">Volver a inicio</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<main class="ia-shell">
+  <section class="register-hero register-centered container">
+    <section class="register-panel" aria-label="Registro de usuarios">
+      <div class="register-content">
+        <form class="register-form active" method="POST" action="{{ url_for('registro') }}">
+          <div class="form-row">
+            <div class="form-field-edit">
+              <div class="field-label-edit">Nombre <span class="required-star">*</span></div>
+              <input class="profile-input" name="nombre" type="text" placeholder="Ej: Carlos" maxlength="50" autocomplete="given-name" required>
+            </div>
+            <div class="form-field-edit">
+              <div class="field-label-edit">Apellido <span class="required-star">*</span></div>
+              <input class="profile-input" name="apellido" type="text" placeholder="Ej: Rodriguez" maxlength="50" autocomplete="family-name" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field-edit">
+              <div class="field-label-edit">Correo <span class="required-star">*</span></div>
+              <input class="profile-input" name="correo" type="email" placeholder="Ej: usuario@correo.com" maxlength="120" autocomplete="email" required>
+            </div>
+            <div class="form-field-edit">
+              <div class="field-label-edit">Clave <span class="required-star">*</span></div>
+              <input class="profile-input" name="clave" type="password" placeholder="Minimo 6 caracteres" minlength="6" autocomplete="new-password" required>
+            </div>
+          </div>
+
+          <div class="form-field-edit full">
+            <div class="field-label-edit">Celular <span class="required-star">*</span></div>
+            <input class="profile-input" name="celular" type="tel" placeholder="Ej: +57 310 456 7890" maxlength="20" autocomplete="tel" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field-edit">
+              <div class="field-label-edit">Edad <span class="required-star">*</span></div>
+              <input class="profile-input" name="edad" type="number" placeholder="25" min="10" max="99" required>
+            </div>
+            <div class="form-field-edit">
+              <div class="field-label-edit">Sexo <span class="required-star">*</span></div>
+              <select class="profile-select" name="sexo" required>
+                <option value="" disabled selected>Selecciona</option>
+                <option value="masculino">Masculino</option>
+                <option value="femenino">Femenino</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field-edit">
+              <div class="field-label-edit">Peso (kg) <span class="required-star">*</span></div>
+              <input class="profile-input" name="peso" type="number" placeholder="75" min="30" max="300" step="0.1" required>
+            </div>
+            <div class="form-field-edit">
+              <div class="field-label-edit">Altura (m) <span class="required-star">*</span></div>
+              <input class="profile-input" name="altura" type="number" placeholder="1.78" min="1.00" max="2.50" step="0.01" required>
+            </div>
+          </div>
+
+          <div class="form-field-edit full">
+            <div class="field-label-edit">Objetivo <span class="required-star">*</span></div>
+            <select class="profile-select" name="objetivo" required>
+              <option value="" disabled selected>Selecciona tu objetivo</option>
+              <option value="perder">Perder grasa</option>
+              <option value="ganar">Ganar musculo</option>
+              <option value="ambos">Perder grasa y ganar musculo</option>
+              <option value="mantener">Mantener peso</option>
+              <option value="salud">Mejorar salud general</option>
+            </select>
+          </div>
+
+          <button class="save-btn" type="submit">Registrar usuario</button>
+
+          {% if mensaje %}
+            <div class="save-msg visible">{{ mensaje }}</div>
+          {% endif %}
+          {% if error %}
+            <div class="register-error">{{ error }}</div>
+          {% endif %}
+        </form>
+
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+  const navLinks = document.getElementById('navLinks');
+  const hamburger = document.getElementById('hamburger');
+
+  hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+</script>
+<script src="{{ url_for('static', filename='tracking.js') }}"></script>
+</body>
+</html>
